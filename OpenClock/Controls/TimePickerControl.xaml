@@ -1,0 +1,98 @@
+<UserControl
+    x:Class="OpenClock.Controls.TimePickerControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:OpenClock.Controls">
+
+    <!-- Unified single-row 288x74 dial band (154px total; Korean Win11 Clock order: HH : MM : 오전/오후) -->
+    <Grid Width="288" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40" />
+            <RowDefinition Height="74" />
+            <RowDefinition Height="40" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <Border
+            Grid.Row="1"
+            Grid.Column="0"
+            Grid.ColumnSpan="5"
+            Background="{ThemeResource ClockPickerBoxBackgroundBrush}"
+            BorderBrush="{ThemeResource ClockPickerBoxBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="4" />
+
+        <Border
+            Grid.Row="1"
+            Grid.Column="0"
+            Grid.ColumnSpan="5"
+            Height="2"
+            VerticalAlignment="Bottom"
+            Background="{ThemeResource ClockAccentBrush}"
+            CornerRadius="0,0,4,4" />
+
+        <controls:LoopingPicker
+            x:Name="HourPicker"
+            Grid.Row="0"
+            Grid.RowSpan="3"
+            Grid.Column="0"
+            HorizontalAlignment="Center"
+            PickerWidth="82"
+            ValueFontSize="38"
+            AutomationProperties.Name="시"
+            ValueChanged="OnPartChanged" />
+
+        <TextBlock
+            Grid.Row="1"
+            Grid.Column="1"
+            Text=":"
+            FontFamily="{StaticResource ClockDisplayFontFamily}"
+            FontSize="34"
+            FontWeight="SemiBold"
+            Foreground="{ThemeResource ClockTextSecondaryBrush}"
+            VerticalAlignment="Center"
+            HorizontalAlignment="Center"
+            Margin="0,-3,0,0" />
+
+        <controls:LoopingPicker
+            x:Name="MinutePicker"
+            Grid.Row="0"
+            Grid.RowSpan="3"
+            Grid.Column="2"
+            HorizontalAlignment="Center"
+            PickerWidth="82"
+            ValueFontSize="38"
+            AutomationProperties.Name="분"
+            ValueChanged="OnPartChanged" />
+
+        <TextBlock
+            x:Name="MeridiemSeparator"
+            Grid.Row="1"
+            Grid.Column="3"
+            Text=":"
+            FontFamily="{StaticResource ClockDisplayFontFamily}"
+            FontSize="34"
+            FontWeight="SemiBold"
+            Foreground="{ThemeResource ClockTextSecondaryBrush}"
+            VerticalAlignment="Center"
+            HorizontalAlignment="Center"
+            Margin="0,-3,0,0" />
+
+        <controls:LoopingPicker
+            x:Name="MeridiemPicker"
+            Grid.Row="0"
+            Grid.RowSpan="3"
+            Grid.Column="4"
+            HorizontalAlignment="Center"
+            PickerWidth="96"
+            ValueFontSize="30"
+            AutomationProperties.Name="오전/오후"
+            ValueChanged="OnPartChanged" />
+    </Grid>
+</UserControl>

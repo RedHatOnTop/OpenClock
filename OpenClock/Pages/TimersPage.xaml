@@ -1,0 +1,646 @@
+<Page
+    x:Class="OpenClock.Pages.TimersPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Page.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="TmCardFillBrush" Color="#14FFFFFF" />
+                    <SolidColorBrush x:Key="TmCardHoverBrush" Color="#1DFFFFFF" />
+                    <SolidColorBrush x:Key="TmCardBorderBrush" Color="#FF20242A" />
+                    <SolidColorBrush x:Key="TmRingTrackBrush" Color="#FF3A3F46" />
+                    <SolidColorBrush x:Key="TmToolbarFillBrush" Color="#EE2D2D2D" />
+                    <SolidColorBrush x:Key="TmToolbarBorderBrush" Color="#26FFFFFF" />
+                    <SolidColorBrush x:Key="TmSecondaryBtnBrush" Color="#FF393B42" />
+                    <SolidColorBrush x:Key="TmSecondaryBtnHoverBrush" Color="#FF464952" />
+                    <SolidColorBrush x:Key="TmDialogSurfaceBrush" Color="#FF222222" />
+                    <SolidColorBrush x:Key="TmDialogCancelBrush" Color="#FF2F2F2F" />
+                    <SolidColorBrush x:Key="TmDialogCancelHoverBrush" Color="#FF3C3C3C" />
+                    <SolidColorBrush x:Key="TmDialogBorderBrush" Color="#FF383838" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="TmCardFillBrush" Color="#D9FFFFFF" />
+                    <SolidColorBrush x:Key="TmCardHoverBrush" Color="#F2FFFFFF" />
+                    <SolidColorBrush x:Key="TmCardBorderBrush" Color="#14000000" />
+                    <SolidColorBrush x:Key="TmRingTrackBrush" Color="#1F000000" />
+                    <SolidColorBrush x:Key="TmToolbarFillBrush" Color="#F0F7F7F7" />
+                    <SolidColorBrush x:Key="TmToolbarBorderBrush" Color="#18000000" />
+                    <SolidColorBrush x:Key="TmSecondaryBtnBrush" Color="#FFEAEAEA" />
+                    <SolidColorBrush x:Key="TmSecondaryBtnHoverBrush" Color="#FFDCDCDC" />
+                    <SolidColorBrush x:Key="TmDialogSurfaceBrush" Color="#FFFCFCFC" />
+                    <SolidColorBrush x:Key="TmDialogCancelBrush" Color="#FFF0F0F0" />
+                    <SolidColorBrush x:Key="TmDialogCancelHoverBrush" Color="#FFE4E4E4" />
+                    <SolidColorBrush x:Key="TmDialogBorderBrush" Color="#18000000" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <!-- Card Visual Styles -->
+            <Style x:Key="TimerCardNormalStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource TmCardFillBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource TmCardBorderBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Padding" Value="18,8,14,18" />
+            </Style>
+
+            <Style x:Key="TimerCardHoverStyle" TargetType="Border" BasedOn="{StaticResource TimerCardNormalStyle}">
+                <Setter Property="Background" Value="{ThemeResource TmCardHoverBrush}" />
+            </Style>
+
+            <Style x:Key="TimerCardCompletedStyle" TargetType="Border" BasedOn="{StaticResource TimerCardNormalStyle}">
+                <Setter Property="BorderBrush" Value="{ThemeResource ClockDangerBrush}" />
+                <Setter Property="BorderThickness" Value="1.5" />
+            </Style>
+
+            <!-- Circular Ring Styles (210px, 14px stroke, live ThemeResource switching) -->
+            <Style x:Key="TimerRingTrackEllipseStyle" TargetType="Ellipse">
+                <Setter Property="Stroke" Value="{ThemeResource TmRingTrackBrush}" />
+                <Setter Property="Fill" Value="Transparent" />
+            </Style>
+
+            <Style x:Key="TimerRingArcNormalStyle" TargetType="Path">
+                <Setter Property="Stroke" Value="{ThemeResource ClockAccentBrush}" />
+                <Setter Property="Fill" Value="Transparent" />
+                <Setter Property="StrokeStartLineCap" Value="Round" />
+                <Setter Property="StrokeEndLineCap" Value="Round" />
+                <Setter Property="Opacity" Value="1" />
+            </Style>
+
+            <Style x:Key="TimerRingArcPausedStyle" TargetType="Path" BasedOn="{StaticResource TimerRingArcNormalStyle}">
+                <Setter Property="Opacity" Value="0.60" />
+            </Style>
+
+            <Style x:Key="TimerRingArcCompletedStyle" TargetType="Path" BasedOn="{StaticResource TimerRingArcNormalStyle}">
+                <Setter Property="Stroke" Value="{ThemeResource ClockDangerBrush}" />
+            </Style>
+
+            <!-- Action Button Styles -->
+            <Style x:Key="TimerAccentCircleButtonStyle" TargetType="Button">
+                <Setter Property="Width" Value="32" />
+                <Setter Property="Height" Value="32" />
+                <Setter Property="MinWidth" Value="32" />
+                <Setter Property="MinHeight" Value="32" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="CornerRadius" Value="16" />
+                <Setter Property="Background" Value="{ThemeResource ClockAccentBrush}" />
+                <Setter Property="Foreground" Value="{ThemeResource ClockAccentTextBrush}" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="UseSystemFocusVisuals" Value="True" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border
+                                x:Name="RootBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{TemplateBinding CornerRadius}">
+                                <ContentPresenter
+                                    Content="{TemplateBinding Content}"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center" />
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Background" Value="{ThemeResource ClockAccentHoverBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Background" Value="{ThemeResource ClockAccentPressedBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Disabled">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Opacity" Value="0.45" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="TimerSecondaryCircleButtonStyle" TargetType="Button">
+                <Setter Property="Width" Value="32" />
+                <Setter Property="Height" Value="32" />
+                <Setter Property="MinWidth" Value="32" />
+                <Setter Property="MinHeight" Value="32" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="CornerRadius" Value="16" />
+                <Setter Property="Background" Value="{ThemeResource TmSecondaryBtnBrush}" />
+                <Setter Property="Foreground" Value="{ThemeResource ClockTextPrimaryBrush}" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border
+                                x:Name="RootBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{TemplateBinding CornerRadius}">
+                                <ContentPresenter
+                                    Content="{TemplateBinding Content}"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center" />
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Background" Value="{ThemeResource TmSecondaryBtnHoverBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Opacity" Value="0.72" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Disabled">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Opacity" Value="0.38" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="TimerPillButtonStyle" TargetType="Button">
+                <Setter Property="Background" Value="{ThemeResource TmSecondaryBtnBrush}" />
+                <Setter Property="Foreground" Value="{ThemeResource ClockTextPrimaryBrush}" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="CornerRadius" Value="14" />
+                <Setter Property="MinHeight" Value="28" />
+                <Setter Property="Padding" Value="11,2" />
+                <Setter Property="FontFamily" Value="{StaticResource ClockTextFontFamily}" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+
+            <Style x:Key="TimerDismissPillButtonStyle" TargetType="Button">
+                <Setter Property="Background" Value="{ThemeResource ClockDangerBrush}" />
+                <Setter Property="Foreground" Value="{ThemeResource ClockAccentTextBrush}" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="CornerRadius" Value="14" />
+                <Setter Property="MinHeight" Value="28" />
+                <Setter Property="Padding" Value="14,2" />
+                <Setter Property="FontFamily" Value="{StaticResource ClockTextFontFamily}" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+
+            <Style x:Key="TimerCardIconButtonStyle" TargetType="Button" BasedOn="{StaticResource ClockIconButtonStyle}">
+                <Setter Property="Width" Value="32" />
+                <Setter Property="Height" Value="32" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Foreground" Value="{ThemeResource ClockTextSecondaryBrush}" />
+            </Style>
+
+            <Style x:Key="TimerCardDangerIconButtonStyle" TargetType="Button" BasedOn="{StaticResource TimerCardIconButtonStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource ClockDangerBrush}" />
+            </Style>
+
+            <!-- Floating Bottom-Right Toolbar Styles (90×48, Win11 Clock) -->
+            <Style x:Key="TimerFloatingToolbarStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource TmToolbarFillBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource TmToolbarBorderBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Height" Value="48" />
+                <Setter Property="Padding" Value="4,0" />
+            </Style>
+
+            <Style x:Key="TimerToolbarIconButtonStyle" TargetType="Button">
+                <Setter Property="Width" Value="40" />
+                <Setter Property="Height" Value="40" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="CornerRadius" Value="4" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Foreground" Value="{ThemeResource ClockTextPrimaryBrush}" />
+            </Style>
+
+            <Style x:Key="TimerToolbarToggleStyle" TargetType="ToggleButton">
+                <Setter Property="Width" Value="40" />
+                <Setter Property="Height" Value="40" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="CornerRadius" Value="4" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Foreground" Value="{ThemeResource ClockTextPrimaryBrush}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Border
+                                x:Name="RootBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{TemplateBinding CornerRadius}">
+                                <ContentPresenter
+                                    x:Name="ContentPresenter"
+                                    Content="{TemplateBinding Content}"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center" />
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Background" Value="{ThemeResource ClockSubtleSurfaceBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Opacity" Value="0.72" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Checked">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Background" Value="{ThemeResource ClockAccentBrush}" />
+                                                <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource ClockAccentTextBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="CheckedPointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Background" Value="{ThemeResource ClockAccentHoverBrush}" />
+                                                <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource ClockAccentTextBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="CheckedPressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Background" Value="{ThemeResource ClockAccentPressedBrush}" />
+                                                <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource ClockAccentTextBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- Compact Win11 Dialog Styles (338px, #222222, r=4 buttons) -->
+            <Style x:Key="TimerDialogSurfaceStyle" TargetType="ContentDialog">
+                <Setter Property="Background" Value="{ThemeResource TmDialogSurfaceBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource TmDialogBorderBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+            </Style>
+
+            <Style x:Key="TimerDialogSaveButtonStyle" TargetType="Button">
+                <Setter Property="Height" Value="33" />
+                <Setter Property="CornerRadius" Value="4" />
+                <Setter Property="Background" Value="{ThemeResource ClockAccentBrush}" />
+                <Setter Property="Foreground" Value="{ThemeResource ClockAccentTextBrush}" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="FontFamily" Value="{StaticResource ClockTextFontFamily}" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border
+                                x:Name="RootBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{TemplateBinding CornerRadius}">
+                                <ContentPresenter
+                                    Content="{TemplateBinding Content}"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center" />
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Background" Value="{ThemeResource ClockAccentHoverBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Background" Value="{ThemeResource ClockAccentPressedBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="TimerDialogCancelButtonStyle" TargetType="Button">
+                <Setter Property="Height" Value="33" />
+                <Setter Property="CornerRadius" Value="4" />
+                <Setter Property="Background" Value="{ThemeResource TmDialogCancelBrush}" />
+                <Setter Property="Foreground" Value="{ThemeResource ClockTextPrimaryBrush}" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="FontFamily" Value="{StaticResource ClockTextFontFamily}" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border
+                                x:Name="RootBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{TemplateBinding CornerRadius}">
+                                <ContentPresenter
+                                    Content="{TemplateBinding Content}"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center" />
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Background" Value="{ThemeResource TmDialogCancelHoverBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Opacity" Value="0.78" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="TimerDialogInlineIconStyle" TargetType="FontIcon">
+                <Setter Property="FontFamily" Value="{StaticResource ClockIconFontFamily}" />
+                <Setter Property="Foreground" Value="{ThemeResource ClockTextSecondaryBrush}" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+            </Style>
+
+            <Style x:Key="TimerErrorTextStyle" TargetType="TextBlock" BasedOn="{StaticResource ClockCaptionTextStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource ClockDangerBrush}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+
+            <Style x:Key="TimerBadgeDangerTextStyle" TargetType="TextBlock" BasedOn="{StaticResource ClockCaptionTextStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource ClockDangerBrush}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+
+            <Style x:Key="TimerEtaTextStyle" TargetType="TextBlock" BasedOn="{StaticResource ClockCaptionTextStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource ClockTextSecondaryBrush}" />
+                <Setter Property="FontSize" Value="11" />
+            </Style>
+
+            <Style x:Key="TimerEtaIconStyle" TargetType="FontIcon">
+                <Setter Property="FontFamily" Value="{StaticResource ClockIconFontFamily}" />
+                <Setter Property="Foreground" Value="{ThemeResource ClockTextSecondaryBrush}" />
+                <Setter Property="FontSize" Value="11" />
+            </Style>
+
+            <Style x:Key="TimerSubtleCaptionStyle" TargetType="TextBlock" BasedOn="{StaticResource ClockCaptionTextStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource ClockTextTertiaryBrush}" />
+                <Setter Property="FontSize" Value="11" />
+            </Style>
+        </ResourceDictionary>
+    </Page.Resources>
+
+    <Grid>
+        <!-- Standard Full-Window View (headerless Win11 Clock layout) -->
+        <Grid x:Name="NormalRoot">
+            <!-- Empty State -->
+            <StackPanel
+                x:Name="EmptyStatePanel"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Spacing="12"
+                Visibility="Collapsed">
+                <Viewbox Width="52" Height="52" HorizontalAlignment="Center" Margin="0,0,0,4">
+                    <PathIcon
+                        Foreground="{ThemeResource ClockTextTertiaryBrush}"
+                        Data="F0 M 3,1.5 L 13,1.5 L 13,2.75 L 11.75,2.75 L 11.75,4.1 C 11.75,5.7 10.6,6.9 9.15,8 C 10.6,9.1 11.75,10.3 11.75,11.9 L 11.75,13.25 L 13,13.25 L 13,14.5 L 3,14.5 L 3,13.25 L 4.25,13.25 L 4.25,11.9 C 4.25,10.3 5.4,9.1 6.85,8 C 5.4,6.9 4.25,5.7 4.25,4.1 L 4.25,2.75 L 3,2.75 Z M 5.5,2.75 L 5.5,4.1 C 5.5,5.25 6.65,6.35 8,7.3 C 9.35,6.35 10.5,5.25 10.5,4.1 L 10.5,2.75 Z M 8,8.7 C 6.65,9.65 5.5,10.75 5.5,11.9 L 5.5,13.25 L 10.5,13.25 L 10.5,11.9 C 10.5,10.75 9.35,9.65 8,8.7 Z" />
+                </Viewbox>
+                <TextBlock
+                    Text="타이머가 없습니다"
+                    FontFamily="{StaticResource ClockDisplayFontFamily}"
+                    FontSize="20"
+                    FontWeight="SemiBold"
+                    Foreground="{ThemeResource ClockTextPrimaryBrush}"
+                    HorizontalAlignment="Center" />
+                <TextBlock
+                    Text="오른쪽 아래 + 버튼을 눌러 타이머를 추가하세요."
+                    Style="{StaticResource ClockCaptionTextStyle}"
+                    FontSize="13"
+                    HorizontalAlignment="Center" />
+                <Button
+                    Margin="0,6,0,0"
+                    HorizontalAlignment="Center"
+                    Height="32"
+                    Padding="16,0"
+                    Style="{StaticResource TimerDialogSaveButtonStyle}"
+                    AutomationProperties.Name="새 타이머 추가"
+                    Click="OnAddTimerClick">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <FontIcon
+                            FontFamily="{StaticResource ClockIconFontFamily}"
+                            FontSize="12"
+                            Glyph="&#xE710;" />
+                        <TextBlock Text="새 타이머 추가" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+
+            <!-- Responsive Cards Scroll Area -->
+            <ScrollViewer
+                x:Name="CardsScrollViewer"
+                VerticalScrollBarVisibility="Auto"
+                HorizontalScrollBarVisibility="Disabled"
+                SizeChanged="OnCardsHostSizeChanged">
+                <Grid
+                    x:Name="CardsGrid"
+                    Padding="56,51,58,88"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Top" />
+            </ScrollViewer>
+
+            <!-- Floating Bottom-Right Toolbar (Win11 Clock 90×48) -->
+            <Border
+                Style="{StaticResource TimerFloatingToolbarStyle}"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                Margin="0,0,21,21">
+                <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                    <ToggleButton
+                        x:Name="EditModeToggle"
+                        Style="{StaticResource TimerToolbarToggleStyle}"
+                        ToolTipService.ToolTip="타이머 편집"
+                        AutomationProperties.Name="타이머 편집"
+                        Click="OnEditModeToggled">
+                        <FontIcon
+                            x:Name="EditModeIcon"
+                            FontFamily="{StaticResource ClockIconFontFamily}"
+                            FontSize="15"
+                            Glyph="&#xE70F;" />
+                    </ToggleButton>
+
+                    <Button
+                        x:Name="AddTimerButton"
+                        Style="{StaticResource TimerToolbarIconButtonStyle}"
+                        ToolTipService.ToolTip="새 타이머 추가"
+                        AutomationProperties.Name="새 타이머 추가"
+                        Click="OnAddTimerClick">
+                        <FontIcon
+                            FontFamily="{StaticResource ClockIconFontFamily}"
+                            FontSize="15"
+                            Glyph="&#xE710;" />
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Compact Overlay (Always-on-Top Mini Timer View, no duplicate Restore button) -->
+        <Grid
+            x:Name="CompactOverlayRoot"
+            Padding="10,4,10,10"
+            Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock
+                x:Name="CompactNameText"
+                Grid.Row="0"
+                Margin="0,0,0,2"
+                Text="타이머"
+                Style="{StaticResource ClockCaptionTextStyle}"
+                FontWeight="SemiBold"
+                Foreground="{ThemeResource ClockTextPrimaryBrush}"
+                HorizontalAlignment="Center"
+                TextTrimming="CharacterEllipsis"
+                VerticalAlignment="Center" />
+
+            <Grid
+                x:Name="CompactRingHost"
+                Grid.Row="1"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch"
+                SizeChanged="OnCompactRingHostSizeChanged">
+                <Ellipse
+                    x:Name="CompactRingTrack"
+                    Width="120"
+                    Height="120"
+                    StrokeThickness="8"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Style="{StaticResource TimerRingTrackEllipseStyle}" />
+                <Path
+                    x:Name="CompactRingArc"
+                    Width="120"
+                    Height="120"
+                    StrokeThickness="8"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Style="{StaticResource TimerRingArcNormalStyle}" />
+                <StackPanel
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="1">
+                    <TextBlock
+                        x:Name="CompactTimeText"
+                        Text="00:00:00"
+                        Style="{StaticResource ClockTabularTextStyle}"
+                        Typography.NumeralStyle="Lining"
+                        FontSize="20"
+                        FontWeight="SemiBold"
+                        HorizontalAlignment="Center" />
+                    <TextBlock
+                        x:Name="CompactStatusText"
+                        Text=""
+                        Style="{StaticResource ClockCaptionTextStyle}"
+                        FontSize="10"
+                        HorizontalAlignment="Center"
+                        Visibility="Collapsed" />
+                </StackPanel>
+            </Grid>
+
+            <TextBlock
+                x:Name="CompactEmptyText"
+                Grid.Row="1"
+                Text="타이머 없음"
+                Style="{StaticResource ClockCaptionTextStyle}"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Visibility="Collapsed" />
+
+            <StackPanel
+                x:Name="CompactControlsPanel"
+                Grid.Row="2"
+                Orientation="Horizontal"
+                HorizontalAlignment="Center"
+                Spacing="8"
+                Margin="0,4,0,0">
+                <Button
+                    x:Name="CompactAddOneMinButton"
+                    Style="{StaticResource TimerPillButtonStyle}"
+                    MinHeight="28"
+                    CornerRadius="14"
+                    Padding="10,2"
+                    FontSize="11"
+                    Content="+1분"
+                    ToolTipService.ToolTip="1분 추가"
+                    AutomationProperties.Name="1분 추가"
+                    Click="OnCompactAddOneMinClick" />
+
+                <Button
+                    x:Name="CompactToggleButton"
+                    Style="{StaticResource TimerAccentCircleButtonStyle}"
+                    ToolTipService.ToolTip="시작"
+                    AutomationProperties.Name="시작"
+                    Click="OnCompactToggleClick">
+                    <FontIcon
+                        x:Name="CompactToggleIcon"
+                        FontFamily="{StaticResource ClockIconFontFamily}"
+                        FontSize="12"
+                        Glyph="&#xE768;" />
+                </Button>
+
+                <Button
+                    x:Name="CompactDismissButton"
+                    Style="{StaticResource TimerDismissPillButtonStyle}"
+                    MinHeight="28"
+                    CornerRadius="14"
+                    Padding="12,2"
+                    FontSize="11"
+                    Content="끄기"
+                    AutomationProperties.Name="알림 끄기"
+                    Visibility="Collapsed"
+                    Click="OnCompactDismissClick" />
+
+                <Button
+                    x:Name="CompactResetButton"
+                    Style="{StaticResource TimerSecondaryCircleButtonStyle}"
+                    ToolTipService.ToolTip="초기화"
+                    AutomationProperties.Name="초기화"
+                    Click="OnCompactResetClick">
+                    <FontIcon
+                        FontFamily="{StaticResource ClockIconFontFamily}"
+                        FontSize="11"
+                        Glyph="&#xE72C;" />
+                </Button>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Page>

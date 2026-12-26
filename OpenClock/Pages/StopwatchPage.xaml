@@ -1,0 +1,565 @@
+<Page
+    x:Class="OpenClock.Pages.StopwatchPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:OpenClock.Pages"
+    Loaded="OnPageLoaded"
+    Unloaded="OnPageUnloaded">
+
+    <Page.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="StopwatchFastBadgeBgBrush" Color="#296CCB5F" />
+                    <SolidColorBrush x:Key="StopwatchSlowBadgeBgBrush" Color="#29FF99A4" />
+                    <SolidColorBrush x:Key="StopwatchSecondaryCircleBrush" Color="#FF393B42" />
+                    <SolidColorBrush x:Key="StopwatchSecondaryBorderBrush" Color="#1AFFFFFF" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="StopwatchFastBadgeBgBrush" Color="#1F0F7B0F" />
+                    <SolidColorBrush x:Key="StopwatchSlowBadgeBgBrush" Color="#1FC42B1C" />
+                    <SolidColorBrush x:Key="StopwatchSecondaryCircleBrush" Color="#FFEAECEF" />
+                    <SolidColorBrush x:Key="StopwatchSecondaryBorderBrush" Color="#18000000" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <DataTemplate x:Key="LapRowTemplate" x:DataType="local:StopwatchLapRow">
+                <Border
+                    Padding="20,10"
+                    BorderBrush="{ThemeResource ClockSurfaceDividerBrush}"
+                    BorderThickness="0,0,0,1">
+                    <Border.Transitions>
+                        <TransitionCollection>
+                            <EntranceThemeTransition FromVerticalOffset="-10" />
+                        </TransitionCollection>
+                    </Border.Transitions>
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="96" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <TextBlock
+                                Text="{x:Bind IndexText}"
+                                Style="{StaticResource ClockTabularTextStyle}"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource ClockTextPrimaryBrush}"
+                                MinWidth="22"
+                                VerticalAlignment="Center" />
+                            <Border
+                                Visibility="{x:Bind FastestVisibility}"
+                                Background="{ThemeResource StopwatchFastBadgeBgBrush}"
+                                CornerRadius="9"
+                                Padding="7,2"
+                                VerticalAlignment="Center">
+                                <TextBlock
+                                    Text="최단"
+                                    FontFamily="{StaticResource ClockTextFontFamily}"
+                                    FontSize="11"
+                                    FontWeight="SemiBold"
+                                    Foreground="{ThemeResource ClockSuccessBrush}" />
+                            </Border>
+                            <Border
+                                Visibility="{x:Bind SlowestVisibility}"
+                                Background="{ThemeResource StopwatchSlowBadgeBgBrush}"
+                                CornerRadius="9"
+                                Padding="7,2"
+                                VerticalAlignment="Center">
+                                <TextBlock
+                                    Text="최장"
+                                    FontFamily="{StaticResource ClockTextFontFamily}"
+                                    FontSize="11"
+                                    FontWeight="SemiBold"
+                                    Foreground="{ThemeResource ClockDangerBrush}" />
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                            <TextBlock
+                                Visibility="{x:Bind NormalVisibility}"
+                                Text="{x:Bind SplitText}"
+                                Style="{StaticResource ClockTabularTextStyle}"
+                                FontSize="15"
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource ClockTextPrimaryBrush}"
+                                HorizontalAlignment="Right" />
+                            <TextBlock
+                                Visibility="{x:Bind FastestVisibility}"
+                                Text="{x:Bind SplitText}"
+                                Style="{StaticResource ClockTabularTextStyle}"
+                                FontSize="15"
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource ClockSuccessBrush}"
+                                HorizontalAlignment="Right" />
+                            <TextBlock
+                                Visibility="{x:Bind SlowestVisibility}"
+                                Text="{x:Bind SplitText}"
+                                Style="{StaticResource ClockTabularTextStyle}"
+                                FontSize="15"
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource ClockDangerBrush}"
+                                HorizontalAlignment="Right" />
+                            <TextBlock
+                                Visibility="{x:Bind HasDeltaVisibility}"
+                                Text="{x:Bind DeltaText}"
+                                Style="{StaticResource ClockTabularTextStyle}"
+                                FontSize="11"
+                                Foreground="{ThemeResource ClockTextTertiaryBrush}"
+                                HorizontalAlignment="Right" />
+                        </StackPanel>
+
+                        <TextBlock
+                            Grid.Column="2"
+                            Text="{x:Bind TotalText}"
+                            Style="{StaticResource ClockTabularTextStyle}"
+                            FontSize="15"
+                            Foreground="{ThemeResource ClockTextSecondaryBrush}"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+            </DataTemplate>
+        </ResourceDictionary>
+    </Page.Resources>
+
+    <Grid
+        x:Name="RootGrid"
+        IsTabStop="True"
+        UseSystemFocusVisuals="False"
+        Background="Transparent"
+        PreviewKeyDown="OnRootPreviewKeyDown">
+
+        <!-- Full Window Mode (aligned to Win11 Clock y=144..411 in idle state) -->
+        <Grid x:Name="FullView" Padding="32,0,32,24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Hero Readout + [Expand/AOT] above right of .00 + [Play] [Lap] [Reset] -->
+            <StackPanel
+                x:Name="HeroContainer"
+                Grid.Row="0"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                Margin="0,138,0,0"
+                Spacing="34">
+
+                <StackPanel HorizontalAlignment="Center" Spacing="0">
+                    <!-- [Expand] [Keep on top] aligned directly on cyan (ZIndex=1 keeps buttons clickable over digit ascender) -->
+                    <StackPanel
+                        Canvas.ZIndex="1"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        Spacing="4"
+                        Margin="0,0,0,-48">
+                        <Button
+                            x:Name="ExpandFocusButton"
+                            Width="36"
+                            Height="36"
+                            Style="{StaticResource ClockIconButtonStyle}"
+                            ToolTipService.ToolTip="화면 확대 전환"
+                            AutomationProperties.Name="화면 확대 전환"
+                            Click="OnToggleExpandedDigitsClick">
+                            <FontIcon
+                                x:Name="ExpandFocusIcon"
+                                FontFamily="{StaticResource ClockIconFontFamily}"
+                                FontSize="15"
+                                Glyph="&#xE740;" />
+                        </Button>
+                        <Button
+                            Width="36"
+                            Height="36"
+                            Style="{StaticResource ClockIconButtonStyle}"
+                            ToolTipService.ToolTip="항상 위에 유지 (미니 모드)"
+                            AutomationProperties.Name="항상 위에 유지"
+                            Click="OnEnterCompactOverlayClick">
+                            <FontIcon
+                                FontFamily="{StaticResource ClockIconFontFamily}"
+                                FontSize="15"
+                                Glyph="&#xEE47;" />
+                        </Button>
+                    </StackPanel>
+
+                    <!-- Large tabular readout matching Win11 Clock (cap height ~79px, total width ~495px) -->
+                    <Grid x:Name="DigitsGrid" HorizontalAlignment="Center">
+                        <Grid.OpacityTransition>
+                            <ScalarTransition Duration="0:0:0.15" />
+                        </Grid.OpacityTransition>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock
+                            x:Name="HoursText"
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Text="00"
+                            Style="{StaticResource ClockHeroDigitsStyle}"
+                            FontSize="108"
+                            FontWeight="Normal"
+                            CharacterSpacing="24"
+                            LineHeight="104"
+                            Typography.NumeralAlignment="Tabular"
+                            Typography.NumeralStyle="Lining"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Bottom" />
+                        <TextBlock
+                            x:Name="Colon1Text"
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Text=":"
+                            Style="{StaticResource ClockHeroDigitsStyle}"
+                            FontSize="108"
+                            FontWeight="Normal"
+                            LineHeight="104"
+                            Margin="2,0,2,8"
+                            VerticalAlignment="Bottom" />
+                        <TextBlock
+                            x:Name="MinutesText"
+                            Grid.Row="0"
+                            Grid.Column="2"
+                            Text="00"
+                            Style="{StaticResource ClockHeroDigitsStyle}"
+                            FontSize="108"
+                            FontWeight="Normal"
+                            CharacterSpacing="24"
+                            LineHeight="104"
+                            Typography.NumeralAlignment="Tabular"
+                            Typography.NumeralStyle="Lining"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Bottom" />
+                        <TextBlock
+                            x:Name="Colon2Text"
+                            Grid.Row="0"
+                            Grid.Column="3"
+                            Text=":"
+                            Style="{StaticResource ClockHeroDigitsStyle}"
+                            FontSize="108"
+                            FontWeight="Normal"
+                            LineHeight="104"
+                            Margin="2,0,2,8"
+                            VerticalAlignment="Bottom" />
+                        <TextBlock
+                            x:Name="SecondsText"
+                            Grid.Row="0"
+                            Grid.Column="4"
+                            Text="00"
+                            Style="{StaticResource ClockHeroDigitsStyle}"
+                            FontSize="108"
+                            FontWeight="Normal"
+                            CharacterSpacing="24"
+                            LineHeight="104"
+                            Typography.NumeralAlignment="Tabular"
+                            Typography.NumeralStyle="Lining"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Bottom" />
+                        <TextBlock
+                            x:Name="CentisecondsText"
+                            Grid.Row="0"
+                            Grid.Column="5"
+                            Text=".00"
+                            Style="{StaticResource ClockTabularTextStyle}"
+                            FontSize="76"
+                            FontWeight="Normal"
+                            LineHeight="78"
+                            Margin="4,0,0,4"
+                            Foreground="{ThemeResource ClockTextSecondaryBrush}"
+                            Typography.NumeralAlignment="Tabular"
+                            Typography.NumeralStyle="Lining"
+                            VerticalAlignment="Bottom" />
+
+                        <!-- Unit captions mathematically centered under HH, MM, SS -->
+                        <TextBlock
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Text="시간"
+                            Margin="0,4,0,0"
+                            FontFamily="{StaticResource ClockTextFontFamily}"
+                            FontSize="19"
+                            Foreground="{ThemeResource ClockTextSecondaryBrush}"
+                            HorizontalAlignment="Center" />
+                        <TextBlock
+                            Grid.Row="1"
+                            Grid.Column="2"
+                            Text="분"
+                            Margin="0,4,0,0"
+                            FontFamily="{StaticResource ClockTextFontFamily}"
+                            FontSize="19"
+                            Foreground="{ThemeResource ClockTextSecondaryBrush}"
+                            HorizontalAlignment="Center" />
+                        <TextBlock
+                            Grid.Row="1"
+                            Grid.Column="4"
+                            Text="초"
+                            Margin="0,4,0,0"
+                            FontFamily="{StaticResource ClockTextFontFamily}"
+                            FontSize="19"
+                            Foreground="{ThemeResource ClockTextSecondaryBrush}"
+                            HorizontalAlignment="Center" />
+                    </Grid>
+                </StackPanel>
+
+                <!-- Win11 Clock action order: [Play] [Lap] [Reset], all 67x67 equal circles -->
+                <StackPanel
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    Spacing="25">
+                    <Button
+                        x:Name="PlayPauseButton"
+                        Width="67"
+                        Height="67"
+                        CornerRadius="34"
+                        RenderTransformOrigin="0.5,0.5"
+                        Style="{StaticResource ClockCircleAccentButtonStyle}"
+                        ToolTipService.ToolTip="시작 (Space)"
+                        AutomationProperties.Name="시작 또는 일시 정지"
+                        Click="OnPlayPauseClick">
+                        <Button.RenderTransform>
+                            <ScaleTransform x:Name="PlayButtonScale" ScaleX="1" ScaleY="1" />
+                        </Button.RenderTransform>
+                        <FontIcon
+                            x:Name="PlayPauseIcon"
+                            FontFamily="{StaticResource ClockIconFontFamily}"
+                            FontSize="20"
+                            Glyph="&#xE768;">
+                            <FontIcon.OpacityTransition>
+                                <ScalarTransition Duration="0:0:0.1" />
+                            </FontIcon.OpacityTransition>
+                        </FontIcon>
+                    </Button>
+
+                    <Button
+                        x:Name="LapButton"
+                        Width="67"
+                        Height="67"
+                        CornerRadius="34"
+                        RenderTransformOrigin="0.5,0.5"
+                        Style="{StaticResource ClockCircleActionButtonStyle}"
+                        Background="{ThemeResource StopwatchSecondaryCircleBrush}"
+                        BorderBrush="{ThemeResource StopwatchSecondaryBorderBrush}"
+                        IsEnabled="False"
+                        ToolTipService.ToolTip="랩 기록 (L)"
+                        AutomationProperties.Name="랩 기록"
+                        Click="OnLapClick">
+                        <Button.RenderTransform>
+                            <ScaleTransform x:Name="LapButtonScale" ScaleX="1" ScaleY="1" />
+                        </Button.RenderTransform>
+                        <FontIcon
+                            FontFamily="{StaticResource ClockIconFontFamily}"
+                            FontSize="19"
+                            Glyph="&#xE7C1;" />
+                    </Button>
+
+                    <Button
+                        x:Name="ResetButton"
+                        Width="67"
+                        Height="67"
+                        CornerRadius="34"
+                        RenderTransformOrigin="0.5,0.5"
+                        Style="{StaticResource ClockCircleActionButtonStyle}"
+                        Background="{ThemeResource StopwatchSecondaryCircleBrush}"
+                        BorderBrush="{ThemeResource StopwatchSecondaryBorderBrush}"
+                        IsEnabled="False"
+                        ToolTipService.ToolTip="초기화 (R)"
+                        AutomationProperties.Name="초기화"
+                        Click="OnResetClick">
+                        <Button.RenderTransform>
+                            <ScaleTransform x:Name="ResetButtonScale" ScaleX="1" ScaleY="1" />
+                        </Button.RenderTransform>
+                        <FontIcon
+                            FontFamily="{StaticResource ClockIconFontFamily}"
+                            FontSize="19"
+                            Glyph="&#xE72C;" />
+                    </Button>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Lap Table (hidden completely when Laps.Count == 0) -->
+            <Border
+                x:Name="LapTableCard"
+                Grid.Row="1"
+                MaxWidth="680"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch"
+                Visibility="Collapsed"
+                Background="{ThemeResource ClockCardBackgroundBrush}"
+                BorderBrush="{ThemeResource ClockCardBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Margin="0,24,0,0"
+                Padding="0">
+                <Border.RenderTransform>
+                    <TranslateTransform x:Name="LapTableSlide" Y="0" />
+                </Border.RenderTransform>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border
+                        Grid.Row="0"
+                        Padding="20,10"
+                        Background="{ThemeResource ClockSubtleSurfaceBrush}"
+                        BorderBrush="{ThemeResource ClockSurfaceDividerBrush}"
+                        BorderThickness="0,0,0,1"
+                        CornerRadius="8,8,0,0">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="96" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                Grid.Column="0"
+                                Text="랩"
+                                FontFamily="{StaticResource ClockTextFontFamily}"
+                                FontSize="12"
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource ClockTextSecondaryBrush}" />
+                            <TextBlock
+                                Grid.Column="1"
+                                Text="구간 시간"
+                                FontFamily="{StaticResource ClockTextFontFamily}"
+                                FontSize="12"
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource ClockTextSecondaryBrush}"
+                                HorizontalAlignment="Right" />
+                            <TextBlock
+                                Grid.Column="2"
+                                Text="총 시간"
+                                FontFamily="{StaticResource ClockTextFontFamily}"
+                                FontSize="12"
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource ClockTextSecondaryBrush}"
+                                HorizontalAlignment="Right" />
+                        </Grid>
+                    </Border>
+
+                    <ScrollViewer
+                        Grid.Row="1"
+                        VerticalScrollBarVisibility="Auto"
+                        HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl
+                            x:Name="LapItemsControl"
+                            ItemTemplate="{StaticResource LapRowTemplate}" />
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Compact Overlay Mini Mode (260x160 clamped by WindowService; MainWindow hosts Restore) -->
+        <Grid
+            x:Name="CompactView"
+            Visibility="Collapsed"
+            Padding="10,4,10,8"
+            Background="Transparent">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <StackPanel
+                Grid.Row="0"
+                Orientation="Horizontal"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
+                <TextBlock
+                    x:Name="MiniMainDigitsText"
+                    Text="00:00:00"
+                    Style="{StaticResource ClockTabularTextStyle}"
+                    FontSize="32"
+                    FontWeight="SemiBold"
+                    LineHeight="36"
+                    Typography.NumeralAlignment="Tabular"
+                    Typography.NumeralStyle="Lining"
+                    VerticalAlignment="Bottom" />
+                <TextBlock
+                    x:Name="MiniCentisecondsText"
+                    Text=".00"
+                    Style="{StaticResource ClockTabularTextStyle}"
+                    FontSize="18"
+                    FontWeight="SemiBold"
+                    LineHeight="22"
+                    Margin="1,0,0,3"
+                    Foreground="{ThemeResource ClockTextSecondaryBrush}"
+                    Typography.NumeralAlignment="Tabular"
+                    Typography.NumeralStyle="Lining"
+                    VerticalAlignment="Bottom" />
+            </StackPanel>
+
+            <!-- Matching [Play] [Lap] [Reset] order -->
+            <StackPanel
+                Grid.Row="1"
+                Orientation="Horizontal"
+                HorizontalAlignment="Center"
+                Spacing="14"
+                Margin="0,4,0,0">
+                <Button
+                    x:Name="MiniPlayPauseButton"
+                    Width="42"
+                    Height="42"
+                    CornerRadius="21"
+                    Style="{StaticResource ClockCircleAccentButtonStyle}"
+                    ToolTipService.ToolTip="시작 또는 일시 정지"
+                    AutomationProperties.Name="미니 시작 또는 일시 정지"
+                    Click="OnPlayPauseClick">
+                    <FontIcon
+                        x:Name="MiniPlayPauseIcon"
+                        FontFamily="{StaticResource ClockIconFontFamily}"
+                        FontSize="14"
+                        Glyph="&#xE768;" />
+                </Button>
+
+                <Button
+                    x:Name="MiniLapButton"
+                    Width="36"
+                    Height="36"
+                    CornerRadius="18"
+                    Style="{StaticResource ClockCircleActionButtonStyle}"
+                    Background="{ThemeResource StopwatchSecondaryCircleBrush}"
+                    BorderBrush="{ThemeResource StopwatchSecondaryBorderBrush}"
+                    IsEnabled="False"
+                    ToolTipService.ToolTip="랩"
+                    AutomationProperties.Name="미니 랩 기록"
+                    Click="OnLapClick">
+                    <FontIcon
+                        FontFamily="{StaticResource ClockIconFontFamily}"
+                        FontSize="12"
+                        Glyph="&#xE7C1;" />
+                </Button>
+
+                <Button
+                    x:Name="MiniResetButton"
+                    Width="36"
+                    Height="36"
+                    CornerRadius="18"
+                    Style="{StaticResource ClockCircleActionButtonStyle}"
+                    Background="{ThemeResource StopwatchSecondaryCircleBrush}"
+                    BorderBrush="{ThemeResource StopwatchSecondaryBorderBrush}"
+                    IsEnabled="False"
+                    ToolTipService.ToolTip="초기화"
+                    AutomationProperties.Name="미니 초기화"
+                    Click="OnResetClick">
+                    <FontIcon
+                        FontFamily="{StaticResource ClockIconFontFamily}"
+                        FontSize="12"
+                        Glyph="&#xE72C;" />
+                </Button>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Page>

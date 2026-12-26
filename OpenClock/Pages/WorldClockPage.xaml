@@ -1,0 +1,254 @@
+<Page
+    x:Class="OpenClock.Pages.WorldClockPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Loaded="OnPageLoaded"
+    Unloaded="OnPageUnloaded"
+    ActualThemeChanged="OnActualThemeChanged">
+
+    <Page.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="WorldMapLandBrush" Color="#FF5C5F63" />
+                    <SolidColorBrush x:Key="WorldDstBadgeBgBrush" Color="#264CC2FF" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="WorldMapLandBrush" Color="#FFB8C0CC" />
+                    <SolidColorBrush x:Key="WorldDstBadgeBgBrush" Color="#1F0067C0" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Page.Resources>
+
+    <Grid Background="Transparent" SizeChanged="OnRootSizeChanged">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Padding="0,0,0,24" Spacing="0">
+
+                <!-- Full-bleed borderless map stage; continents aligned pixel-on-pixel to Win11 Clock -->
+                <Grid
+                    x:Name="MapStageGrid"
+                    Height="390"
+                    Background="Transparent"
+                    SizeChanged="OnMapStageSizeChanged">
+                    <Grid.Clip>
+                        <RectangleGeometry x:Name="MapClipGeometry" Rect="0,0,1000,390" />
+                    </Grid.Clip>
+
+                    <!-- Calm feathered neutral ocean wash blending into Mica -->
+                    <Image
+                        x:Name="OceanSpotlightImage"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch"
+                        Stretch="Fill"
+                        IsHitTestVisible="False" />
+
+                    <!-- Clean-room equirectangular continents filled with smooth vector solar gradient (zero rectangle seam!) -->
+                    <Canvas>
+                        <Canvas x:Name="MapLandCanvas" Width="740" Height="283">
+                            <Canvas.Clip>
+                                <RectangleGeometry Rect="0,0,740,283" />
+                            </Canvas.Clip>
+                            <Path
+                                x:Name="ContinentsPath"
+                                Fill="{ThemeResource WorldMapLandBrush}" />
+                        </Canvas>
+                    </Canvas>
+
+                    <!-- Unscaled crisp minimal teardrop pins anchored to exact lon/lat -->
+                    <Canvas x:Name="PinOverlayCanvas" />
+                </Grid>
+
+                <!-- Animated collapsible Time Comparison Slider Bar -->
+                <Border
+                    x:Name="CompareBar"
+                    Visibility="Collapsed"
+                    Opacity="0"
+                    MaxWidth="869"
+                    HorizontalAlignment="Stretch"
+                    Margin="40,12,40,8"
+                    Padding="20,12"
+                    Background="{ThemeResource ClockCardBackgroundBrush}"
+                    BorderBrush="{ThemeResource ClockCardBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                    <Border.RenderTransform>
+                        <TranslateTransform x:Name="CompareBarTransform" Y="-12" />
+                    </Border.RenderTransform>
+                    <Grid RowSpacing="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                <FontIcon
+                                    FontFamily="{StaticResource ClockIconFontFamily}"
+                                    FontSize="14"
+                                    Glyph="&#xE917;"
+                                    Foreground="{ThemeResource ClockAccentBrush}" />
+                                <TextBlock
+                                    x:Name="CompareReferenceText"
+                                    Style="{StaticResource ClockBodyTextStyle}"
+                                    FontWeight="SemiBold"
+                                    Typography.NumeralAlignment="Tabular"
+                                    VerticalAlignment="Center" />
+                                <TextBlock
+                                    x:Name="CompareOffsetDetailText"
+                                    Style="{StaticResource ClockCaptionTextStyle}"
+                                    Typography.NumeralAlignment="Tabular"
+                                    VerticalAlignment="Center" />
+                            </StackPanel>
+
+                            <Button
+                                x:Name="ResetCompareButton"
+                                Grid.Column="1"
+                                CornerRadius="4"
+                                Padding="12,5"
+                                MinHeight="30"
+                                Visibility="Collapsed"
+                                AutomationProperties.Name="현재 시간으로 돌아가기"
+                                Click="OnResetCompareClick">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon
+                                        FontFamily="{StaticResource ClockIconFontFamily}"
+                                        FontSize="12"
+                                        Glyph="&#xE72C;" />
+                                    <TextBlock Text="현재 시간으로 돌아가기" FontSize="12" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+
+                        <Grid Grid.Row="1" ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock
+                                Grid.Column="0"
+                                Text="-12시간"
+                                Style="{StaticResource ClockCaptionTextStyle}"
+                                Typography.NumeralAlignment="Tabular"
+                                VerticalAlignment="Center" />
+
+                            <Slider
+                                x:Name="CompareSlider"
+                                Grid.Column="1"
+                                Minimum="-720"
+                                Maximum="840"
+                                StepFrequency="15"
+                                SmallChange="15"
+                                LargeChange="60"
+                                TickFrequency="120"
+                                TickPlacement="BottomRight"
+                                IsThumbToolTipEnabled="False"
+                                AutomationProperties.Name="시간 비교 슬라이더"
+                                Value="0"
+                                ValueChanged="OnCompareSliderValueChanged" />
+
+                            <TextBlock
+                                Grid.Column="2"
+                                Text="+14시간"
+                                Style="{StaticResource ClockCaptionTextStyle}"
+                                Typography.NumeralAlignment="Tabular"
+                                VerticalAlignment="Center" />
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- Wide Horizontal City Rows (869px wide, Win11 Clock spacing, clears bottom-right toolbar) -->
+                <StackPanel
+                    x:Name="CityRowsPanel"
+                    MaxWidth="869"
+                    HorizontalAlignment="Stretch"
+                    Margin="40,56,40,84"
+                    Spacing="8" />
+
+                <TextBlock
+                    x:Name="EmptyHintText"
+                    Visibility="Collapsed"
+                    Margin="40,-66,40,84"
+                    Text="오른쪽 아래 + 버튼을 눌러 다른 도시를 추가하세요."
+                    Style="{StaticResource ClockCaptionTextStyle}"
+                    Foreground="{ThemeResource ClockTextTertiaryBrush}"
+                    HorizontalAlignment="Center" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Exact 130x48 Floating Bottom-Right Toolbar matching Win11 Clock -->
+        <Border
+            Style="{StaticResource FloatingToolbarStyle}"
+            Width="130"
+            Height="48"
+            Padding="4,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="1">
+                <ToggleButton
+                    x:Name="CompareToggleButton"
+                    Width="40"
+                    Height="40"
+                    MinWidth="40"
+                    MinHeight="40"
+                    Padding="0"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    CornerRadius="6"
+                    ToolTipService.ToolTip="시간 비교"
+                    AutomationProperties.Name="시간 비교"
+                    Checked="OnCompareToggleChanged"
+                    Unchecked="OnCompareToggleChanged">
+                    <FontIcon
+                        FontFamily="{StaticResource ClockIconFontFamily}"
+                        FontSize="16"
+                        Glyph="&#xE917;" />
+                </ToggleButton>
+
+                <ToggleButton
+                    x:Name="EditModeToggleButton"
+                    Width="40"
+                    Height="40"
+                    MinWidth="40"
+                    MinHeight="40"
+                    Padding="0"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    CornerRadius="6"
+                    ToolTipService.ToolTip="도시 편집"
+                    AutomationProperties.Name="도시 편집"
+                    Checked="OnEditModeToggleChanged"
+                    Unchecked="OnEditModeToggleChanged">
+                    <FontIcon
+                        x:Name="EditModeIcon"
+                        FontFamily="{StaticResource ClockIconFontFamily}"
+                        FontSize="15"
+                        Glyph="&#xE70F;" />
+                </ToggleButton>
+
+                <Button
+                    Width="40"
+                    Height="40"
+                    MinWidth="40"
+                    MinHeight="40"
+                    Padding="0"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    CornerRadius="6"
+                    ToolTipService.ToolTip="도시 추가"
+                    AutomationProperties.Name="도시 추가"
+                    Click="OnAddCityClick">
+                    <FontIcon
+                        FontFamily="{StaticResource ClockIconFontFamily}"
+                        FontSize="15"
+                        Glyph="&#xE710;" />
+                </Button>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Page>

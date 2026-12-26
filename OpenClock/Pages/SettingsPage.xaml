@@ -1,0 +1,739 @@
+<Page
+    x:Class="OpenClock.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Page.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="SettingsCardBgBrush" Color="#323235" />
+                    <SolidColorBrush x:Key="SettingsCardBorderBrush" Color="#212329" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="SettingsCardBgBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="SettingsCardBorderBrush" Color="#17000000" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <Style x:Key="SettingsRowBorderStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource SettingsCardBgBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource SettingsCardBorderBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="4" />
+                <Setter Property="Padding" Value="18,12" />
+                <Setter Property="MinHeight" Value="70" />
+            </Style>
+        </ResourceDictionary>
+    </Page.Resources>
+
+    <ScrollViewer
+        HorizontalScrollBarVisibility="Disabled"
+        VerticalScrollBarVisibility="Auto">
+        <StackPanel
+            x:Name="ContentStackPanel"
+            Padding="56,31,56,48"
+            HorizontalAlignment="Left"
+            Spacing="20">
+
+            <!-- Win11 Settings Page Header (~37px cap height) -->
+            <TextBlock
+                Text="설정"
+                FontFamily="{StaticResource ClockDisplayFontFamily}"
+                FontSize="40"
+                FontWeight="Light"
+                LineHeight="48"
+                Foreground="{ThemeResource ClockTextPrimaryBrush}"
+                Margin="0,0,0,4" />
+
+            <!-- Section: 집중 세션 (matches Win11 Clock Settings) -->
+            <StackPanel Spacing="3">
+                <TextBlock
+                    Text="집중 세션"
+                    FontFamily="{StaticResource ClockTextFontFamily}"
+                    FontSize="13"
+                    FontWeight="SemiBold"
+                    Foreground="{ThemeResource ClockTextSecondaryBrush}"
+                    Margin="2,0,0,6" />
+
+                <Expander
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    CornerRadius="4"
+                    MinHeight="70"
+                    Background="{ThemeResource SettingsCardBgBrush}"
+                    BorderBrush="{ThemeResource SettingsCardBorderBrush}"
+                    BorderThickness="1">
+                    <Expander.Header>
+                        <Grid ColumnSpacing="16" Padding="0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon
+                                Grid.Column="0"
+                                FontFamily="{StaticResource ClockIconFontFamily}"
+                                FontSize="18"
+                                Foreground="{ThemeResource ClockTextPrimaryBrush}"
+                                Glyph="&#xE916;"
+                                VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="포커스 기간" Style="{StaticResource ClockBodyTextStyle}" />
+                                <TextBlock
+                                    Text="포커스 시간의 길이를 조정하거나 휴식을 요구에 맞게 조정합니다."
+                                    Style="{StaticResource ClockCaptionTextStyle}" />
+                            </StackPanel>
+                        </Grid>
+                    </Expander.Header>
+
+                    <Grid ColumnSpacing="14" Padding="34,6,8,6" VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock
+                            Grid.Column="0"
+                            Text="기본 집중 시간"
+                            Style="{StaticResource ClockCaptionTextStyle}"
+                            Foreground="{ThemeResource ClockTextPrimaryBrush}"
+                            VerticalAlignment="Center" />
+                        <Slider
+                            x:Name="DefaultFocusDurationSlider"
+                            Grid.Column="1"
+                            Minimum="15"
+                            Maximum="240"
+                            StepFrequency="5"
+                            Value="30"
+                            AutomationProperties.Name="기본 집중 시간"
+                            VerticalAlignment="Center"
+                            ValueChanged="OnDefaultFocusDurationChanged" />
+                        <TextBlock
+                            x:Name="DefaultFocusDurationText"
+                            Grid.Column="2"
+                            Text="30분"
+                            Style="{StaticResource ClockTabularTextStyle}"
+                            FontSize="13"
+                            Width="48"
+                            TextAlignment="Right"
+                            VerticalAlignment="Center" />
+                    </Grid>
+                </Expander>
+
+                <!-- Skip Breaks Toggle (켬/끔 LEFT of switch) -->
+                <Border Style="{StaticResource SettingsRowBorderStyle}">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon
+                            Grid.Column="0"
+                            FontFamily="{StaticResource ClockIconFontFamily}"
+                            FontSize="18"
+                            Foreground="{ThemeResource ClockTextPrimaryBrush}"
+                            Glyph="&#xEA8F;"
+                            VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Text="휴식 건너뛰기" Style="{StaticResource ClockBodyTextStyle}" />
+                            <TextBlock
+                                Text="집중 세션 중 휴식 블록 없이 연속으로 진행합니다."
+                                Style="{StaticResource ClockCaptionTextStyle}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                            <TextBlock
+                                x:Name="SkipBreaksStateText"
+                                Text="끔"
+                                Style="{StaticResource ClockBodyTextStyle}"
+                                Foreground="{ThemeResource ClockTextSecondaryBrush}"
+                                VerticalAlignment="Center" />
+                            <ToggleSwitch
+                                x:Name="SkipBreaksToggle"
+                                Width="44"
+                                MinWidth="0"
+                                OnContent=""
+                                OffContent=""
+                                AutomationProperties.Name="휴식 건너뛰기"
+                                VerticalAlignment="Center"
+                                Toggled="OnSkipBreaksToggled" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </StackPanel>
+
+            <!-- Section: 일반 -->
+            <StackPanel Spacing="3">
+                <TextBlock
+                    Text="일반"
+                    FontFamily="{StaticResource ClockTextFontFamily}"
+                    FontSize="13"
+                    FontWeight="SemiBold"
+                    Foreground="{ThemeResource ClockTextSecondaryBrush}"
+                    Margin="2,0,0,6" />
+
+                <Border Style="{StaticResource SettingsRowBorderStyle}">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon
+                            Grid.Column="0"
+                            FontFamily="{StaticResource ClockIconFontFamily}"
+                            FontSize="18"
+                            Foreground="{ThemeResource ClockTextPrimaryBrush}"
+                            Glyph="&#xE790;"
+                            VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Text="앱 테마" Style="{StaticResource ClockBodyTextStyle}" />
+                            <TextBlock
+                                Text="표시할 앱 테마 선택"
+                                Style="{StaticResource ClockCaptionTextStyle}" />
+                        </StackPanel>
+                        <ComboBox
+                            x:Name="ThemeComboBox"
+                            Grid.Column="2"
+                            MinWidth="168"
+                            CornerRadius="4"
+                            VerticalAlignment="Center"
+                            AutomationProperties.Name="앱 테마"
+                            SelectionChanged="OnThemeSelectionChanged">
+                            <ComboBoxItem Content="시스템 설정 사용" Tag="System" />
+                            <ComboBoxItem Content="어두운 테마" Tag="Dark" />
+                            <ComboBoxItem Content="밝은 테마" Tag="Light" />
+                        </ComboBox>
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource SettingsRowBorderStyle}">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon
+                            Grid.Column="0"
+                            FontFamily="{StaticResource ClockIconFontFamily}"
+                            FontSize="18"
+                            Foreground="{ThemeResource ClockTextPrimaryBrush}"
+                            Glyph="&#xE917;"
+                            VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Text="24시간 형식 사용" Style="{StaticResource ClockBodyTextStyle}" />
+                            <TextBlock
+                                Text="알람, 세계 시계, 타이머 종료 예정 시각에 24시간 표기를 사용합니다."
+                                Style="{StaticResource ClockCaptionTextStyle}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                            <TextBlock
+                                x:Name="Use24HourStateText"
+                                Text="끔"
+                                Style="{StaticResource ClockBodyTextStyle}"
+                                Foreground="{ThemeResource ClockTextSecondaryBrush}"
+                                VerticalAlignment="Center" />
+                            <ToggleSwitch
+                                x:Name="Use24HourToggle"
+                                Width="44"
+                                MinWidth="0"
+                                OnContent=""
+                                OffContent=""
+                                AutomationProperties.Name="24시간 형식 사용"
+                                VerticalAlignment="Center"
+                                Toggled="OnUse24HourToggled" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </StackPanel>
+
+            <!-- Section: 알림 및 소리 -->
+            <StackPanel Spacing="3">
+                <TextBlock
+                    Text="알림 및 소리"
+                    FontFamily="{StaticResource ClockTextFontFamily}"
+                    FontSize="13"
+                    FontWeight="SemiBold"
+                    Foreground="{ThemeResource ClockTextSecondaryBrush}"
+                    Margin="2,0,0,6" />
+
+                <Border Style="{StaticResource SettingsRowBorderStyle}">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon
+                            Grid.Column="0"
+                            FontFamily="{StaticResource ClockIconFontFamily}"
+                            FontSize="18"
+                            Foreground="{ThemeResource ClockTextPrimaryBrush}"
+                            Glyph="&#xE916;"
+                            VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Text="기본 타이머 소리" Style="{StaticResource ClockBodyTextStyle}" />
+                            <TextBlock
+                                Text="새 타이머 생성 시 기본으로 선택되는 합성 차임입니다."
+                                Style="{StaticResource ClockCaptionTextStyle}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <ComboBox
+                                x:Name="DefaultTimerSoundComboBox"
+                                MinWidth="152"
+                                CornerRadius="4"
+                                AutomationProperties.Name="기본 타이머 소리"
+                                SelectionChanged="OnDefaultTimerSoundChanged" />
+                            <Button
+                                x:Name="TimerSoundPreviewButton"
+                                Style="{StaticResource ClockCircleActionButtonStyle}"
+                                Width="34"
+                                Height="34"
+                                CornerRadius="17"
+                                AutomationProperties.Name="타이머 소리 미리 듣기"
+                                ToolTipService.ToolTip="미리 듣기"
+                                Click="OnTimerSoundPreviewClick">
+                                <FontIcon
+                                    x:Name="TimerSoundPreviewIcon"
+                                    FontFamily="{StaticResource ClockIconFontFamily}"
+                                    FontSize="12"
+                                    Glyph="&#xE768;" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource SettingsRowBorderStyle}">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon
+                            Grid.Column="0"
+                            FontFamily="{StaticResource ClockIconFontFamily}"
+                            FontSize="18"
+                            Foreground="{ThemeResource ClockTextPrimaryBrush}"
+                            Glyph="&#xEA8F;"
+                            VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Text="기본 알람 소리" Style="{StaticResource ClockBodyTextStyle}" />
+                            <TextBlock
+                                Text="새 알람 생성 시 기본으로 선택되는 합성 차임입니다."
+                                Style="{StaticResource ClockCaptionTextStyle}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <ComboBox
+                                x:Name="DefaultAlarmSoundComboBox"
+                                MinWidth="152"
+                                CornerRadius="4"
+                                AutomationProperties.Name="기본 알람 소리"
+                                SelectionChanged="OnDefaultAlarmSoundChanged" />
+                            <Button
+                                x:Name="AlarmSoundPreviewButton"
+                                Style="{StaticResource ClockCircleActionButtonStyle}"
+                                Width="34"
+                                Height="34"
+                                CornerRadius="17"
+                                AutomationProperties.Name="알람 소리 미리 듣기"
+                                ToolTipService.ToolTip="미리 듣기"
+                                Click="OnAlarmSoundPreviewClick">
+                                <FontIcon
+                                    x:Name="AlarmSoundPreviewIcon"
+                                    FontFamily="{StaticResource ClockIconFontFamily}"
+                                    FontSize="12"
+                                    Glyph="&#xE768;" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource SettingsRowBorderStyle}">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon
+                            x:Name="VolumeRowIcon"
+                            Grid.Column="0"
+                            FontFamily="{StaticResource ClockIconFontFamily}"
+                            FontSize="18"
+                            Foreground="{ThemeResource ClockTextPrimaryBrush}"
+                            Glyph="&#xE767;"
+                            VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Text="기본 알림 볼륨" Style="{StaticResource ClockBodyTextStyle}" />
+                            <TextBlock
+                                Text="소리 미리 듣기 시 적용되는 출력 볼륨입니다."
+                                Style="{StaticResource ClockCaptionTextStyle}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                            <Slider
+                                x:Name="DefaultVolumeSlider"
+                                Width="152"
+                                Minimum="0"
+                                Maximum="100"
+                                StepFrequency="1"
+                                Value="85"
+                                AutomationProperties.Name="기본 알림 볼륨"
+                                VerticalAlignment="Center"
+                                ValueChanged="OnDefaultVolumeChanged" />
+                            <TextBlock
+                                x:Name="DefaultVolumeText"
+                                Text="85%"
+                                Style="{StaticResource ClockTabularTextStyle}"
+                                FontSize="13"
+                                Width="40"
+                                TextAlignment="Right"
+                                VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource SettingsRowBorderStyle}">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon
+                            Grid.Column="0"
+                            FontFamily="{StaticResource ClockIconFontFamily}"
+                            FontSize="18"
+                            Foreground="{ThemeResource ClockTextPrimaryBrush}"
+                            Glyph="&#xEC4F;"
+                            VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Text="알림 소리 재생" Style="{StaticResource ClockBodyTextStyle}" />
+                            <TextBlock
+                                Text="타이머 종료, 알람, 집중 단계 완료 시 차임 소리를 재생합니다."
+                                Style="{StaticResource ClockCaptionTextStyle}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                            <TextBlock
+                                x:Name="SoundEnabledStateText"
+                                Text="켬"
+                                Style="{StaticResource ClockBodyTextStyle}"
+                                Foreground="{ThemeResource ClockTextSecondaryBrush}"
+                                VerticalAlignment="Center" />
+                            <ToggleSwitch
+                                x:Name="SoundEnabledToggle"
+                                Width="44"
+                                MinWidth="0"
+                                OnContent=""
+                                OffContent=""
+                                AutomationProperties.Name="알림 소리 재생"
+                                VerticalAlignment="Center"
+                                Toggled="OnSoundEnabledToggled" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource SettingsRowBorderStyle}">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon
+                            Grid.Column="0"
+                            FontFamily="{StaticResource ClockIconFontFamily}"
+                            FontSize="18"
+                            Foreground="{ThemeResource ClockTextPrimaryBrush}"
+                            Glyph="&#xE7E7;"
+                            VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Text="Windows 알림 표시" Style="{StaticResource ClockBodyTextStyle}" />
+                            <TextBlock
+                                Text="끄더라도 앱 상단 인앱 배너 알림은 계속 표시됩니다."
+                                Style="{StaticResource ClockCaptionTextStyle}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                            <TextBlock
+                                x:Name="NotificationsEnabledStateText"
+                                Text="켬"
+                                Style="{StaticResource ClockBodyTextStyle}"
+                                Foreground="{ThemeResource ClockTextSecondaryBrush}"
+                                VerticalAlignment="Center" />
+                            <ToggleSwitch
+                                x:Name="NotificationsEnabledToggle"
+                                Width="44"
+                                MinWidth="0"
+                                OnContent=""
+                                OffContent=""
+                                AutomationProperties.Name="Windows 알림 표시"
+                                VerticalAlignment="Center"
+                                Toggled="OnNotificationsEnabledToggled" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource SettingsRowBorderStyle}">
+                    <Grid ColumnSpacing="16" RowSpacing="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            FontFamily="{StaticResource ClockIconFontFamily}"
+                            FontSize="18"
+                            Foreground="{ThemeResource ClockTextPrimaryBrush}"
+                            Glyph="&#xE946;"
+                            VerticalAlignment="Center" />
+                        <StackPanel Grid.Row="0" Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <TextBlock Text="알림 상태" Style="{StaticResource ClockBodyTextStyle}" />
+                                <Border
+                                    x:Name="ToastStatusBadge"
+                                    Background="{ThemeResource ClockSubtleSurfaceBrush}"
+                                    BorderBrush="{ThemeResource ClockCardBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="11"
+                                    Padding="9,2">
+                                    <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                        <Ellipse x:Name="ToastStatusDot" Width="7" Height="7" />
+                                        <TextBlock
+                                            x:Name="ToastStatusLabel"
+                                            FontFamily="{StaticResource ClockTextFontFamily}"
+                                            FontSize="11"
+                                            FontWeight="SemiBold" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            <TextBlock
+                                x:Name="ToastStatusDetailText"
+                                Style="{StaticResource ClockCaptionTextStyle}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel
+                            Grid.Row="0"
+                            Grid.Column="2"
+                            Orientation="Horizontal"
+                            Spacing="8"
+                            VerticalAlignment="Center">
+                            <Button
+                                Content="테스트 알림 보내기"
+                                Style="{StaticResource ClockPillButtonStyle}"
+                                CornerRadius="4"
+                                Click="OnSendTestNotificationClick" />
+                            <Button
+                                Content="Windows 알림 설정"
+                                Style="{StaticResource ClockPillButtonStyle}"
+                                CornerRadius="4"
+                                Click="OnOpenWindowsNotificationSettingsClick" />
+                        </StackPanel>
+                        <TextBlock
+                            x:Name="TestNotificationFeedbackText"
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Grid.ColumnSpan="2"
+                            Visibility="Collapsed"
+                            Style="{StaticResource ClockCaptionTextStyle}"
+                            Foreground="{ThemeResource ClockAccentBrush}" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+
+            <!-- Section: 시스템 통합 및 절전 안내 -->
+            <StackPanel Spacing="3">
+                <TextBlock
+                    Text="시스템 통합 및 절전 안내"
+                    FontFamily="{StaticResource ClockTextFontFamily}"
+                    FontSize="13"
+                    FontWeight="SemiBold"
+                    Foreground="{ThemeResource ClockTextSecondaryBrush}"
+                    Margin="2,0,0,6" />
+
+                <Expander
+                    IsExpanded="True"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    CornerRadius="4"
+                    Background="{ThemeResource SettingsCardBgBrush}"
+                    BorderBrush="{ThemeResource SettingsCardBorderBrush}"
+                    BorderThickness="1">
+                    <Expander.Header>
+                        <StackPanel Orientation="Horizontal" Spacing="14" Padding="0,6">
+                            <FontIcon
+                                FontFamily="{StaticResource ClockIconFontFamily}"
+                                FontSize="17"
+                                Foreground="{ThemeResource ClockAccentBrush}"
+                                Glyph="&#xE7F4;"
+                                VerticalAlignment="Center" />
+                            <StackPanel Spacing="1">
+                                <TextBlock Text="비패키지(unpackaged) 데스크톱 앱 동작 안내" Style="{StaticResource ClockBodyTextStyle}" />
+                                <TextBlock
+                                    Text="Windows 알림(scenario=&quot;alarm&quot;) 및 절전/최신 대기 모드 제한 사항"
+                                    Style="{StaticResource ClockCaptionTextStyle}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Expander.Header>
+
+                    <StackPanel Spacing="8" Padding="4,6,4,6">
+                        <TextBlock
+                            Style="{StaticResource ClockCaptionTextStyle}"
+                            Foreground="{ThemeResource ClockTextPrimaryBrush}"
+                            TextWrapping="Wrap"
+                            Text="• 앱 실행 중(창 최소화 포함): HKCU AppUserModelID(OpenClock.App)로 Windows scenario=&quot;alarm&quot; 토스트 알림과 자체 합성 반복 차임을 표시합니다." />
+                        <TextBlock
+                            Style="{StaticResource ClockCaptionTextStyle}"
+                            Foreground="{ThemeResource ClockTextPrimaryBrush}"
+                            TextWrapping="Wrap"
+                            Text="• 절전 모드 및 최신 대기(Modern Standby): 비패키지 일반 데스크톱 앱은 OS 절전·최대 절전 상태에서 시스템을 깨워 알람을 울릴 수 없으며, 놓친 알림은 다음 실행 시 복구 안내됩니다." />
+                        <TextBlock
+                            Style="{StaticResource ClockCaptionTextStyle}"
+                            Foreground="{ThemeResource ClockTextSecondaryBrush}"
+                            TextWrapping="Wrap"
+                            Text="• 선택 사항(작업 스케줄러): 절전 해제가 필요한 예약 작업은 작업 스케줄러의 '절전 모드 종료' 옵션을 활용하고, 기상용 알람은 시스템 기본 시계 앱과 병행 사용을 권장합니다." />
+                    </StackPanel>
+                </Expander>
+            </StackPanel>
+
+            <!-- Section: 데이터 관리 -->
+            <StackPanel Spacing="3">
+                <TextBlock
+                    Text="데이터 관리"
+                    FontFamily="{StaticResource ClockTextFontFamily}"
+                    FontSize="13"
+                    FontWeight="SemiBold"
+                    Foreground="{ThemeResource ClockTextSecondaryBrush}"
+                    Margin="2,0,0,6" />
+
+                <Border Style="{StaticResource SettingsRowBorderStyle}">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon
+                                Grid.Column="0"
+                                FontFamily="{StaticResource ClockIconFontFamily}"
+                                FontSize="18"
+                                Foreground="{ThemeResource ClockTextPrimaryBrush}"
+                                Glyph="&#xE8B7;"
+                                VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Text="상태 파일 위치" Style="{StaticResource ClockBodyTextStyle}" />
+                                <TextBlock
+                                    Text="모든 변경 사항은 원자적(atomic) JSON 교체를 통해 자동 저장됩니다."
+                                    Style="{StaticResource ClockCaptionTextStyle}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <Button
+                                    Content="저장"
+                                    Style="{StaticResource ClockPillButtonStyle}"
+                                    CornerRadius="4"
+                                    Click="OnSaveNowClick" />
+                                <Button
+                                    Content="데이터 폴더 열기"
+                                    Style="{StaticResource ClockPillButtonStyle}"
+                                    CornerRadius="4"
+                                    Click="OnOpenDataFolderClick" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Border
+                            Background="{ThemeResource ClockPickerWellBackgroundBrush}"
+                            BorderBrush="{ThemeResource ClockPickerWellBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Padding="12,8">
+                            <TextBlock
+                                x:Name="StateFilePathText"
+                                FontFamily="Consolas, Cascadia Mono, Courier New"
+                                FontSize="12"
+                                Foreground="{ThemeResource ClockTextSecondaryBrush}"
+                                IsTextSelectionEnabled="True"
+                                TextWrapping="Wrap" />
+                        </Border>
+
+                        <TextBlock
+                            x:Name="DataActionFeedbackText"
+                            Visibility="Collapsed"
+                            Style="{StaticResource ClockCaptionTextStyle}"
+                            Foreground="{ThemeResource ClockSuccessBrush}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Section: 정보 -->
+            <StackPanel Spacing="3">
+                <TextBlock
+                    Text="정보"
+                    FontFamily="{StaticResource ClockTextFontFamily}"
+                    FontSize="13"
+                    FontWeight="SemiBold"
+                    Foreground="{ThemeResource ClockTextSecondaryBrush}"
+                    Margin="2,0,0,6" />
+
+                <Border Style="{StaticResource SettingsRowBorderStyle}" Padding="20,18">
+                    <StackPanel Spacing="12">
+                        <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+                            <Grid Width="44" Height="44" VerticalAlignment="Center">
+                                <Ellipse Fill="{ThemeResource ClockAccentBrush}" Opacity="0.16" />
+                                <Ellipse Stroke="{ThemeResource ClockAccentBrush}" StrokeThickness="2.6" />
+                                <Line X1="22" Y1="22" X2="22" Y2="11.5" Stroke="{ThemeResource ClockAccentBrush}" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                <Line X1="22" Y1="22" X2="30" Y2="26.5" Stroke="{ThemeResource ClockAccentBrush}" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                            </Grid>
+                            <StackPanel VerticalAlignment="Center" Spacing="2">
+                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <TextBlock
+                                        Text="OpenClock (시계)"
+                                        FontFamily="{StaticResource ClockDisplayFontFamily}"
+                                        FontSize="18"
+                                        FontWeight="SemiBold"
+                                        Foreground="{ThemeResource ClockTextPrimaryBrush}" />
+                                    <Border
+                                        Background="{ThemeResource ClockSubtleSurfaceBrush}"
+                                        BorderBrush="{ThemeResource ClockCardBorderBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="10"
+                                        Padding="8,1"
+                                        VerticalAlignment="Center">
+                                        <TextBlock
+                                            Text="1.0.0"
+                                            Style="{StaticResource ClockTabularTextStyle}"
+                                            FontSize="11"
+                                            FontWeight="SemiBold"
+                                            Foreground="{ThemeResource ClockTextSecondaryBrush}" />
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock
+                                    Text="C# · WinUI 3 · .NET 8 기반 클린룸 오픈소스 Windows 11 시계 대안 앱"
+                                    Style="{StaticResource ClockCaptionTextStyle}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <Border Height="1" Background="{ThemeResource ClockSurfaceDividerBrush}" />
+
+                        <TextBlock
+                            Style="{StaticResource ClockCaptionTextStyle}"
+                            Foreground="{ThemeResource ClockTextSecondaryBrush}"
+                            TextWrapping="Wrap"
+                            Text="OpenClock은 Time.dll 등 Microsoft 독점 바이너리·코드·아이콘·오디오 자산을 일절 복사하지 않고 처음부터 클린룸으로 구현했습니다. 모든 알림 차임은 로컬에서 절차적으로 합성되며, 외부 계정 연결이나 텔레메트리를 사용하지 않습니다." />
+                        <TextBlock
+                            Style="{StaticResource ClockCaptionTextStyle}"
+                            Foreground="{ThemeResource ClockTextSecondaryBrush}"
+                            TextWrapping="Wrap"
+                            Text="편집 신뢰성 설계: 시간·기간 피커 컨트롤은 Loaded 초기화 가드에 의존하지 않고, 저장 클릭 시점에 화면에 표시된 실제 값을 동기적으로 직접 읽으므로 첫 실행 직후 빠르게 편집해도 값이 누락되거나 초기화되는 타이밍 버그가 구조적으로 발생하지 않습니다." />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

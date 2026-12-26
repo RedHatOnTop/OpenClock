@@ -1,0 +1,529 @@
+<Page
+    x:Class="OpenClock.Pages.AlarmsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Page.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="AlCardFillBrush" Color="#14FFFFFF" />
+                    <SolidColorBrush x:Key="AlCardHoverBrush" Color="#1DFFFFFF" />
+                    <SolidColorBrush x:Key="AlCardBorderBrush" Color="#FF20242A" />
+                    <SolidColorBrush x:Key="AlToolbarFillBrush" Color="#EE2D2D2D" />
+                    <SolidColorBrush x:Key="AlToolbarBorderBrush" Color="#26FFFFFF" />
+                    <SolidColorBrush x:Key="AlSecondaryBtnBrush" Color="#FF393B42" />
+                    <SolidColorBrush x:Key="AlSecondaryBtnHoverBrush" Color="#FF464952" />
+                    <SolidColorBrush x:Key="AlDisabledTextBrush" Color="#FF7A7D82" />
+                    <SolidColorBrush x:Key="AlDialogSurfaceBrush" Color="#FF222222" />
+                    <SolidColorBrush x:Key="AlDialogCancelBrush" Color="#FF2F2F2F" />
+                    <SolidColorBrush x:Key="AlDialogCancelHoverBrush" Color="#FF3C3C3C" />
+                    <SolidColorBrush x:Key="AlDialogBorderBrush" Color="#FF383838" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="AlCardFillBrush" Color="#D9FFFFFF" />
+                    <SolidColorBrush x:Key="AlCardHoverBrush" Color="#F2FFFFFF" />
+                    <SolidColorBrush x:Key="AlCardBorderBrush" Color="#14000000" />
+                    <SolidColorBrush x:Key="AlToolbarFillBrush" Color="#F0F7F7F7" />
+                    <SolidColorBrush x:Key="AlToolbarBorderBrush" Color="#18000000" />
+                    <SolidColorBrush x:Key="AlSecondaryBtnBrush" Color="#FFEAEAEA" />
+                    <SolidColorBrush x:Key="AlSecondaryBtnHoverBrush" Color="#FFDCDCDC" />
+                    <SolidColorBrush x:Key="AlDisabledTextBrush" Color="#FF8A8E94" />
+                    <SolidColorBrush x:Key="AlDialogSurfaceBrush" Color="#FFFCFCFC" />
+                    <SolidColorBrush x:Key="AlDialogCancelBrush" Color="#FFF0F0F0" />
+                    <SolidColorBrush x:Key="AlDialogCancelHoverBrush" Color="#FFE4E4E4" />
+                    <SolidColorBrush x:Key="AlDialogBorderBrush" Color="#18000000" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <!-- Card Visual Styles -->
+            <Style x:Key="AlarmCardNormalStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource AlCardFillBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource AlCardBorderBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Padding" Value="18,2,16,12" />
+            </Style>
+
+            <Style x:Key="AlarmCardHoverStyle" TargetType="Border" BasedOn="{StaticResource AlarmCardNormalStyle}">
+                <Setter Property="Background" Value="{ThemeResource AlCardHoverBrush}" />
+            </Style>
+
+            <Style x:Key="AlarmCardRingingStyle" TargetType="Border" BasedOn="{StaticResource AlarmCardNormalStyle}">
+                <Setter Property="BorderBrush" Value="{ThemeResource ClockDangerBrush}" />
+                <Setter Property="BorderThickness" Value="1.5" />
+            </Style>
+
+            <!-- Borderless Day Letters on Card Face (Win11 Clock parity) -->
+            <Style x:Key="AlarmDayActiveTextStyle" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{StaticResource ClockTextFontFamily}" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Foreground" Value="{ThemeResource ClockAccentBrush}" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+            </Style>
+
+            <Style x:Key="AlarmDayActiveBarStyle" TargetType="Border">
+                <Setter Property="Height" Value="2" />
+                <Setter Property="Width" Value="14" />
+                <Setter Property="CornerRadius" Value="1" />
+                <Setter Property="Background" Value="{ThemeResource ClockAccentBrush}" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="Margin" Value="0,1,0,0" />
+            </Style>
+
+            <Style x:Key="AlarmDayInactiveTextStyle" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{StaticResource ClockTextFontFamily}" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontWeight" Value="Normal" />
+                <Setter Property="Foreground" Value="{ThemeResource AlDisabledTextBrush}" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+            </Style>
+
+            <!-- Outlined Circular Day ToggleButtons in Add/Edit Dialog (Win11 Clock parity) -->
+            <Style x:Key="AlarmDayPillToggleStyle" TargetType="ToggleButton">
+                <Setter Property="Width" Value="32" />
+                <Setter Property="Height" Value="32" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="CornerRadius" Value="16" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderBrush" Value="{ThemeResource ClockAccentBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Foreground" Value="{ThemeResource ClockTextPrimaryBrush}" />
+                <Setter Property="FontFamily" Value="{StaticResource ClockTextFontFamily}" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Border
+                                x:Name="RootBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}">
+                                <ContentPresenter
+                                    x:Name="ContentPresenter"
+                                    Content="{TemplateBinding Content}"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center" />
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Background" Value="{ThemeResource ClockSubtleSurfaceBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Opacity" Value="0.75" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Checked">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Background" Value="{ThemeResource ClockAccentBrush}" />
+                                                <Setter Target="RootBorder.BorderBrush" Value="{ThemeResource ClockAccentBrush}" />
+                                                <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource ClockAccentTextBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="CheckedPointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Background" Value="{ThemeResource ClockAccentHoverBrush}" />
+                                                <Setter Target="RootBorder.BorderBrush" Value="{ThemeResource ClockAccentHoverBrush}" />
+                                                <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource ClockAccentTextBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="CheckedPressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Background" Value="{ThemeResource ClockAccentPressedBrush}" />
+                                                <Setter Target="RootBorder.BorderBrush" Value="{ThemeResource ClockAccentPressedBrush}" />
+                                                <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource ClockAccentTextBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- Action & Floating Toolbar Styles -->
+            <Style x:Key="AlarmSecondaryCircleButtonStyle" TargetType="Button">
+                <Setter Property="Width" Value="32" />
+                <Setter Property="Height" Value="32" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="CornerRadius" Value="16" />
+                <Setter Property="Background" Value="{ThemeResource AlSecondaryBtnBrush}" />
+                <Setter Property="Foreground" Value="{ThemeResource ClockTextPrimaryBrush}" />
+                <Setter Property="BorderThickness" Value="0" />
+            </Style>
+
+            <Style x:Key="AlarmDismissPillButtonStyle" TargetType="Button">
+                <Setter Property="Background" Value="{ThemeResource ClockDangerBrush}" />
+                <Setter Property="Foreground" Value="{ThemeResource ClockAccentTextBrush}" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="CornerRadius" Value="14" />
+                <Setter Property="MinHeight" Value="28" />
+                <Setter Property="Padding" Value="14,2" />
+                <Setter Property="FontFamily" Value="{StaticResource ClockTextFontFamily}" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+
+            <Style x:Key="AlarmPillButtonStyle" TargetType="Button">
+                <Setter Property="Background" Value="{ThemeResource AlSecondaryBtnBrush}" />
+                <Setter Property="Foreground" Value="{ThemeResource ClockTextPrimaryBrush}" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="CornerRadius" Value="14" />
+                <Setter Property="MinHeight" Value="28" />
+                <Setter Property="Padding" Value="12,2" />
+                <Setter Property="FontFamily" Value="{StaticResource ClockTextFontFamily}" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+
+            <Style x:Key="AlarmCardIconButtonStyle" TargetType="Button" BasedOn="{StaticResource ClockIconButtonStyle}">
+                <Setter Property="Width" Value="28" />
+                <Setter Property="Height" Value="28" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Foreground" Value="{ThemeResource ClockTextSecondaryBrush}" />
+            </Style>
+
+            <Style x:Key="AlarmCardDangerIconButtonStyle" TargetType="Button" BasedOn="{StaticResource AlarmCardIconButtonStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource ClockDangerBrush}" />
+            </Style>
+
+            <Style x:Key="AlarmFloatingToolbarStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource AlToolbarFillBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource AlToolbarBorderBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Height" Value="48" />
+                <Setter Property="Padding" Value="4,0" />
+            </Style>
+
+            <Style x:Key="AlarmToolbarIconButtonStyle" TargetType="Button">
+                <Setter Property="Width" Value="40" />
+                <Setter Property="Height" Value="40" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="CornerRadius" Value="4" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Foreground" Value="{ThemeResource ClockTextPrimaryBrush}" />
+            </Style>
+
+            <Style x:Key="AlarmToolbarToggleStyle" TargetType="ToggleButton">
+                <Setter Property="Width" Value="40" />
+                <Setter Property="Height" Value="40" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="CornerRadius" Value="4" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Foreground" Value="{ThemeResource ClockTextPrimaryBrush}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Border
+                                x:Name="RootBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{TemplateBinding CornerRadius}">
+                                <ContentPresenter
+                                    x:Name="ContentPresenter"
+                                    Content="{TemplateBinding Content}"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center" />
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Background" Value="{ThemeResource ClockSubtleSurfaceBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Opacity" Value="0.72" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Checked">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Background" Value="{ThemeResource ClockAccentBrush}" />
+                                                <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource ClockAccentTextBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="CheckedPointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Background" Value="{ThemeResource ClockAccentHoverBrush}" />
+                                                <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource ClockAccentTextBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="CheckedPressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Background" Value="{ThemeResource ClockAccentPressedBrush}" />
+                                                <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource ClockAccentTextBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- Compact Win11 Dialog Styles -->
+            <Style x:Key="AlarmDialogSurfaceStyle" TargetType="ContentDialog">
+                <Setter Property="Background" Value="{ThemeResource AlDialogSurfaceBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource AlDialogBorderBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+            </Style>
+
+            <Style x:Key="AlarmDialogSaveButtonStyle" TargetType="Button">
+                <Setter Property="Height" Value="33" />
+                <Setter Property="CornerRadius" Value="4" />
+                <Setter Property="Background" Value="{ThemeResource ClockAccentBrush}" />
+                <Setter Property="Foreground" Value="{ThemeResource ClockAccentTextBrush}" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="FontFamily" Value="{StaticResource ClockTextFontFamily}" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border
+                                x:Name="RootBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{TemplateBinding CornerRadius}">
+                                <ContentPresenter
+                                    Content="{TemplateBinding Content}"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center" />
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Background" Value="{ThemeResource ClockAccentHoverBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Background" Value="{ThemeResource ClockAccentPressedBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="AlarmDialogCancelButtonStyle" TargetType="Button">
+                <Setter Property="Height" Value="33" />
+                <Setter Property="CornerRadius" Value="4" />
+                <Setter Property="Background" Value="{ThemeResource AlDialogCancelBrush}" />
+                <Setter Property="Foreground" Value="{ThemeResource ClockTextPrimaryBrush}" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="FontFamily" Value="{StaticResource ClockTextFontFamily}" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border
+                                x:Name="RootBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{TemplateBinding CornerRadius}">
+                                <ContentPresenter
+                                    Content="{TemplateBinding Content}"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center" />
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Background" Value="{ThemeResource AlDialogCancelHoverBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Opacity" Value="0.78" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- Text & Icon Styles -->
+            <Style x:Key="AlarmTimeEnabledStyle" TargetType="TextBlock" BasedOn="{StaticResource ClockTabularTextStyle}">
+                <Setter Property="FontSize" Value="64" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="LineHeight" Value="70" />
+                <Setter Property="Foreground" Value="{ThemeResource ClockTextPrimaryBrush}" />
+            </Style>
+
+            <Style x:Key="AlarmTimeDisabledStyle" TargetType="TextBlock" BasedOn="{StaticResource AlarmTimeEnabledStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource AlDisabledTextBrush}" />
+            </Style>
+
+            <Style x:Key="AlarmMeridiemEnabledStyle" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{StaticResource ClockTextFontFamily}" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Foreground" Value="{ThemeResource ClockTextSecondaryBrush}" />
+            </Style>
+
+            <Style x:Key="AlarmMeridiemDisabledStyle" TargetType="TextBlock" BasedOn="{StaticResource AlarmMeridiemEnabledStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource AlDisabledTextBrush}" />
+            </Style>
+
+            <Style x:Key="AlarmMetaIconStyle" TargetType="FontIcon">
+                <Setter Property="FontFamily" Value="{StaticResource ClockIconFontFamily}" />
+                <Setter Property="Foreground" Value="{ThemeResource ClockTextTertiaryBrush}" />
+                <Setter Property="FontSize" Value="12" />
+            </Style>
+
+            <Style x:Key="AlarmMetaTextStyle" TargetType="TextBlock" BasedOn="{StaticResource ClockCaptionTextStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource ClockTextSecondaryBrush}" />
+                <Setter Property="FontSize" Value="12" />
+            </Style>
+
+            <Style x:Key="AlarmNameDisabledStyle" TargetType="TextBlock" BasedOn="{StaticResource ClockCardTitleStyle}">
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="Foreground" Value="{ThemeResource AlDisabledTextBrush}" />
+            </Style>
+
+            <Style x:Key="AlarmNameEnabledStyle" TargetType="TextBlock" BasedOn="{StaticResource ClockCardTitleStyle}">
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="Foreground" Value="{ThemeResource ClockTextPrimaryBrush}" />
+            </Style>
+
+            <Style x:Key="AlarmDialogInlineIconStyle" TargetType="FontIcon">
+                <Setter Property="FontFamily" Value="{StaticResource ClockIconFontFamily}" />
+                <Setter Property="Foreground" Value="{ThemeResource ClockTextSecondaryBrush}" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+            </Style>
+
+            <Style x:Key="AlarmRingingBadgeTextStyle" TargetType="TextBlock" BasedOn="{StaticResource ClockCaptionTextStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource ClockDangerBrush}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+
+            <Style x:Key="AlarmRingingIconStyle" TargetType="FontIcon">
+                <Setter Property="FontFamily" Value="{StaticResource ClockIconFontFamily}" />
+                <Setter Property="Foreground" Value="{ThemeResource ClockDangerBrush}" />
+                <Setter Property="FontSize" Value="13" />
+            </Style>
+
+            <Style x:Key="AlarmDividerStyle" TargetType="Border">
+                <Setter Property="Height" Value="1" />
+                <Setter Property="Background" Value="{ThemeResource ClockSurfaceDividerBrush}" />
+            </Style>
+        </ResourceDictionary>
+    </Page.Resources>
+
+    <!-- Headerless Win11 Clock Layout -->
+    <Grid>
+        <!-- Empty State -->
+        <StackPanel
+            x:Name="EmptyStatePanel"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Spacing="12"
+            Visibility="Collapsed">
+            <Viewbox Width="52" Height="52" HorizontalAlignment="Center" Margin="0,0,0,4">
+                <PathIcon
+                    Foreground="{ThemeResource ClockTextTertiaryBrush}"
+                    Data="F0 M 3.2,1.6 L 5.4,3.2 L 4.6,4.2 L 2.4,2.6 Z M 12.8,1.6 L 13.6,2.6 L 11.4,4.2 L 10.6,3.2 Z M 8,3.2 A 5.2,5.2 0 1 0 8,13.6 A 5.2,5.2 0 1 0 8,3.2 Z M 8,4.45 A 3.95,3.95 0 1 1 8,12.35 A 3.95,3.95 0 1 1 8,4.45 Z M 7.4,5.8 L 8.6,5.8 L 8.6,8.2 L 10.4,9.2 L 9.8,10.25 L 7.4,8.9 Z M 4.6,12.7 L 5.6,13.4 L 4.2,15 L 3.2,14.2 Z M 11.4,12.7 L 12.8,14.2 L 11.8,15 L 10.4,13.4 Z" />
+            </Viewbox>
+            <TextBlock
+                Text="알람이 없습니다"
+                FontFamily="{StaticResource ClockDisplayFontFamily}"
+                FontSize="20"
+                FontWeight="SemiBold"
+                Foreground="{ThemeResource ClockTextPrimaryBrush}"
+                HorizontalAlignment="Center" />
+            <TextBlock
+                Text="오른쪽 아래 + 버튼을 눌러 알람을 추가하세요."
+                Style="{StaticResource ClockCaptionTextStyle}"
+                FontSize="13"
+                HorizontalAlignment="Center" />
+            <Button
+                Margin="0,6,0,0"
+                HorizontalAlignment="Center"
+                Height="32"
+                Padding="16,0"
+                Style="{StaticResource AlarmDialogSaveButtonStyle}"
+                AutomationProperties.Name="새 알람 추가"
+                Click="OnAddAlarmClick">
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <FontIcon
+                        FontFamily="{StaticResource ClockIconFontFamily}"
+                        FontSize="12"
+                        Glyph="&#xE710;" />
+                    <TextBlock Text="새 알람 추가" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+        </StackPanel>
+
+        <!-- Responsive 2-Column Alarm Cards Grid -->
+        <ScrollViewer
+            x:Name="CardsScrollViewer"
+            VerticalScrollBarVisibility="Auto"
+            HorizontalScrollBarVisibility="Disabled"
+            SizeChanged="OnCardsHostSizeChanged">
+            <Grid
+                x:Name="CardsGrid"
+                Padding="56,51,58,88"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Top" />
+        </ScrollViewer>
+
+        <!-- Floating Bottom-Right Toolbar (Win11 Clock 90×48) -->
+        <Border
+            Style="{StaticResource AlarmFloatingToolbarStyle}"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Bottom"
+            Margin="0,0,21,21">
+            <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                <ToggleButton
+                    x:Name="EditModeToggle"
+                    Style="{StaticResource AlarmToolbarToggleStyle}"
+                    ToolTipService.ToolTip="알람 편집"
+                    AutomationProperties.Name="알람 편집"
+                    Click="OnEditModeToggled">
+                    <FontIcon
+                        x:Name="EditModeIcon"
+                        FontFamily="{StaticResource ClockIconFontFamily}"
+                        FontSize="15"
+                        Glyph="&#xE70F;" />
+                </ToggleButton>
+
+                <Button
+                    x:Name="AddAlarmButton"
+                    Style="{StaticResource AlarmToolbarIconButtonStyle}"
+                    ToolTipService.ToolTip="새 알람 추가"
+                    AutomationProperties.Name="새 알람 추가"
+                    Click="OnAddAlarmClick">
+                    <FontIcon
+                        FontFamily="{StaticResource ClockIconFontFamily}"
+                        FontSize="15"
+                        Glyph="&#xE710;" />
+                </Button>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Page>
